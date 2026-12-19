@@ -1,12 +1,10 @@
 # MM-ImpBench: Measuring Multimodal Implicitness for Graded Evaluation of Vision–Language Models
 
-Official implementation and benchmark release for **"MM-ImpBench: Measuring Multimodal Implicitness for Graded Evaluation of Vision–Language Models"** (**ICLR 2027**).
+Official implementation and benchmark release for **"MM-ImpBench: Measuring Multimodal Implicitness for Graded Evaluation of Vision–Language Models"**.
 
-## About
-
-Our paper has been accepted by **ICLR 2027**. Vision–language models (VLMs) perform strongly across many multimodal tasks, yet their ability to recover *implied* meaning remains fragile in safety-critical settings such as coded hate speech, sarcasm, and implicit toxicity. Existing benchmarks typically encode implicitness only through phenomenon-specific categories or binary labels. We treat multimodal implicitness as a **continuous, task-independent property** and introduce:
-- **MM-ImpScore**: a reference-free metric grounded in the discrepancy between an image–text pair's *surface compositional meaning* ($z_c$) and its *joint pragmatic meaning* ($z_p$), trained on controlled **semantic families** (8,000 families; 33,478 accepted members) with both a lightweight **BLIP-2** backbone and a high-capacity **Qwen3-VL-Embedding-8B** backbone.
-- **MM-ImpBench**: a graded benchmark of **4,136** image–text pairs spanning six datasets across hate speech, offensive content, sarcasm, and multimodal safety, stratified into four implicitness levels (**L1–L4**).
+> **Overview:** Vision–language models (VLMs) perform strongly across many multimodal tasks, yet their ability to recover *implied* meaning remains fragile in safety-critical settings such as coded hate speech, sarcasm, and implicit toxicity. Existing benchmarks typically encode implicitness only through phenomenon-specific categories or binary labels. We treat multimodal implicitness as a **continuous, task-independent property** and introduce:
+> - **MM-ImpScore**: a reference-free metric grounded in the discrepancy between an image–text pair's *surface compositional meaning* ($z_c$) and its *joint pragmatic meaning* ($z_p$), trained on controlled **semantic families** (8,000 families; 33,478 accepted members) with both a lightweight **BLIP-2** backbone and a high-capacity **Qwen3-VL-Embedding-8B** backbone.
+> - **MM-ImpBench**: a graded benchmark of **4,136** image–text pairs spanning six datasets across hate speech, offensive content, sarcasm, and multimodal safety, stratified into four implicitness levels (**L1–L4**).
 
 ---
 
