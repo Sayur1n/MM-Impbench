@@ -1,0 +1,174 @@
+# MM-ImpScore shared default configuration.
+# Use --config-name=blip2 or --config-name=qwen3_vl_embedding for the paper models.
+
+defaults:
+  - _self_
+
+# --- Backbone ---
+backbone:
+  kind: "blip2_retrieval"                     # blip2_retrieval | qwen3_vl_embedding | qwen3_vl
+  model_name: "Salesforce/blip2-itm-vit-g"    # Hugging Face ID or local checkpoint directory
+  freeze: true
+
+# --- Model Architecture ---
+model:
+  z_dim: 256
+  score_mode: "cosine"                        # cosine | euclidean | learnable
+  pooling: "mean"                             # mean | cls | last
+
+  compositional:
+    input_mode: "itc_fusion"                  # itc_fusion | itm_joint | text_only | image_only
+    dropout: 0.1
+    fusion_mode: "cat"                        # cat | cat_prod | cat_diff | full
+    projection_mode: "linear"                 # linear | mlp
+    modality_gate:
+      enabled: false
+      mode: "residual"                        # residual | softmax
+      input_source: "projected"               # projected | raw_itc
+      hidden_dim: 256
+      dropout: 0.1
+      temperature: 1.0
+      residual_scale: 0.3
+      min_weight: 0.1
+
+  pragmatic:
+    mode: "teacher_alignment"                 # teacher_alignment | contrastive
+    dropout: 0.1
+    projection_mode: "linear"                 # linear | mlp
+
+  scorer:
+    hidden_dim: 256
+    num_layers: 2
+    dropout: 0.1
+    fusion_mode: "cat"
+    alignment_mode: "learned"                 # learned | identity
+
+# --- Losses ---
+loss:
+  m_prag: 0.2
+  lambda_c: 1.0
+  lambda_m: 0.5
+  contrastive:
+    temperature: 0.07
+    base_temperature: 0.07
+  teacher:
+    lambda_alignment: 1.0
+    lambda_image_gain: 0.5
+    image_gain_margin: 0.2
+  hard_negative:
+    enabled: false
+    margin: 0.2
+    lambda: 1.0
+  modality_gate:
+    ordinal_enabled: false
+    ordinal_margin: 0.02
+    lambda_ordinal: 0.1
+  ranking:
+    margin_imp: 0.4
+    margin_inter: 0.2
+    lambda_inter: 0.5
+    hard_negatives:
+      thn: false
+      vhn: true
+      lambda_thn: 1.0
+      lambda_vhn: 0.5
+    intra:
+      weight_e_id: 1.0
+      weight_e_d: 1.0
+    inter:
+      weight_e_id: 1.0
+      weight_e_d: 1.0
+
+# --- Data ---
+data:
+  train_json: "data/training_families/train.jsonl"
+  val_json: "data/training_families/val.jsonl"
+  test_json: "data/training_families/test.jsonl"
+  image_root: null                            # Optional base dir prepended to relative image paths
+  image_size: 224
+  max_text_length: 128
+  num_workers: 4
+  shuffle: true
+  require_e_id: false
+
+  text_augmentation:
+    enabled: true
+    apply_probability: 0.7
+    min_transforms: 1
+    max_transforms: 2
+    styles:
+      - terminal_punctuation
+      - sentence_split
+      - punctuation_removal
+      - repeated_punctuation
+      - user_mention_prefix
+      - short_url_suffix
+      - single_abbreviation
+      - single_typo
+      - single_leet
+      - hashtag_removal
+      - neutral_emoji_suffix
+
+  style_rewrites:
+    enabled: false
+    replacement_probability: 0.5
+
+  hard_negatives:
+    enabled: false
+    statuses: ["accepted"]
+
+  negative_mask:
+    mode: "family"
+    bert_model: "bert-base-uncased"
+    similarity_threshold: 0.8
+    use_e_id_only: true
+    cache_dir: null
+
+# --- Training ---
+training:
+  families_per_loss_group: 4
+  loss_groups_per_step: 2
+  members_per_family: "all"
+  epochs: 30
+  validation_interval: 1
+  lr: 1.0e-4
+  weight_decay: 0.01
+  warmup_epochs: 5
+  min_lr: 1.0e-6
+  gradient_clip: 1.0
+  seed: 42
+
+# --- Logging ---
+logging:
+  log_interval: 10
+  use_tensorboard: true
+  use_wandb: false
+  wandb_project: "mm-impscore"
+  wandb_run_name: "mm_impscore"
+
+# --- Checkpoints ---
+checkpoint:
+  dir: "checkpoints"
+  save_interval: 5
+  save_best: true
+  resume: null
+
+# --- Evaluation ---
+evaluation:
+  force: false
+  test_json: null
+  output_dir: null
+  batch_size: 64
+  mixed_precision: true
+  amp_dtype: "float16"
+  num_workers: null
+  prefetch_factor: 2
+  bootstrap_samples: 5000
+  bootstrap_seed: 42
+
+experiment_registry:
+  enabled: false
+  table_dir: "results/experiment_registry"
+
+# Set hf_mirror=true if you prefer downloading models via hf-mirror.com.
+hf_mirror: false

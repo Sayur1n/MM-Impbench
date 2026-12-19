@@ -1,0 +1,4 @@
+# Install after the project's base requirements in a separate/server environment.
+# Qwen3-VL support was added after the legacy BLIP-2 transformers pin.
+transformers>=4.57.3,<5.0
+accelerate>=1.10.0

@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+
+# Hydra / logs / training outputs
+outputs/
+multirun/
+runs/
+logs/
+wandb/
+checkpoints/
+results/
+
+# Local downloaded datasets & pretrained weights
+datasets/
+pretrained/
+data/training_families/
+
+# Secrets & environment
+.env
+.env.*
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

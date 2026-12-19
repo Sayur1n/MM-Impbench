@@ -1,0 +1,41 @@
+# Core ML
+torch==2.5.1
+torchvision==0.20.1
+torchaudio==2.5.1
+
+# Transformers & BLIP-2
+transformers==4.46.3
+accelerate==1.1.1
+tokenizers==0.20.3
+huggingface-hub==0.26.5
+safetensors==0.4.5
+sentencepiece==0.2.0
+protobuf==5.29.3
+
+# Vision
+timm==1.0.12
+Pillow==11.0.0
+opencv-python==4.10.0.84
+albumentations==1.4.24
+
+# Scientific computing
+numpy==1.26.4
+scipy==1.14.1
+pandas==2.2.3
+scikit-learn==1.5.2
+
+# Data
+datasets==3.2.0
+sentence-transformers==3.3.1
+einops==0.8.0
+
+# Config & logging
+PyYAML==6.0.2
+hydra-core==1.3.2
+omegaconf==2.3.0
+matplotlib==3.9.3
+tensorboard==2.18.0
+wandb==0.19.1
+
+# Utilities
+tqdm==4.67.1

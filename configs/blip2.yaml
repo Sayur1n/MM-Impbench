@@ -1,0 +1,82 @@
+# @package _global_
+# Main MM-ImpScore configuration with frozen BLIP-2 retrieval backbone.
+# Matches the paper setting: training_families, anchor-based teacher alignment,
+# surface text augmentation (p=0.7), visual counterfactual (VHN) paired ranking,
+# z_dim=256, cosine score, and projected-input residual modality gate (h=256, beta=0.3).
+defaults:
+  - /default
+  - _self_
+
+backbone:
+  kind: "blip2_retrieval"
+  # Replace with a local directory (e.g. "pretrained/blip2-itm-vit-g") for offline use.
+  model_name: "Salesforce/blip2-itm-vit-g"
+  freeze: true
+
+model:
+  z_dim: 256
+  score_mode: "cosine"
+  pooling: "mean"
+  compositional:
+    input_mode: "itc_fusion"
+    fusion_mode: "cat"
+    projection_mode: "linear"
+    modality_gate:
+      enabled: true
+      mode: "residual"
+      input_source: "projected"
+      hidden_dim: 256
+      dropout: 0.1
+      temperature: 1.0
+      residual_scale: 0.3
+  pragmatic:
+    mode: "teacher_alignment"
+    projection_mode: "linear"
+  scorer:
+    alignment_mode: "learned"
+
+loss:
+  hard_negative:
+    enabled: false
+  teacher:
+    lambda_alignment: 1.0
+  ranking:
+    margin_imp: 0.4
+    margin_inter: 0.2
+    lambda_inter: 0.5
+    hard_negatives:
+      thn: false
+      vhn: true
+      lambda_thn: 1.0
+      lambda_vhn: 0.5
+  modality_gate:
+    ordinal_enabled: false
+
+data:
+  text_augmentation:
+    enabled: true
+    apply_probability: 0.7
+  style_rewrites:
+    enabled: false
+  hard_negatives:
+    enabled: false
+    statuses: ["accepted"]
+
+training:
+  epochs: 30
+  lr: 1.0e-4
+  families_per_loss_group: 4
+  loss_groups_per_step: 2
+  validation_interval: 1
+  seed: 42
+
+logging:
+  wandb_run_name: "blip2_mm_impscore"
+
+checkpoint:
+  dir: "checkpoints"
+  save_best: true
+  save_interval: 5
+
+evaluation:
+  output_dir: "results/blip2"

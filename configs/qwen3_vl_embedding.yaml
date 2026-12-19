@@ -1,0 +1,45 @@
+# @package _global_
+# Main MM-ImpScore configuration with frozen Qwen3-VL-Embedding-8B backbone.
+# Matches the paper setting: z_dim=256, lambda_inter=0.5, lambda_alignment=1.0,
+# residual modality gate (h=256, beta=0.3, temperature=8.0), and family-aware
+# multi-GPU data parallelism (launch with torchrun or single-GPU python).
+defaults:
+  - /blip2
+  - _self_
+
+backbone:
+  kind: "qwen3_vl_embedding"
+  # Replace with a local directory (e.g. "pretrained/Qwen3-VL-Embedding-8B") and set
+  # backbone.qwen3_vl.local_files_only=true for offline use.
+  model_name: "Qwen/Qwen3-VL-Embedding-8B"
+  freeze: true
+  qwen3_vl:
+    local_files_only: false
+    dtype: "bfloat16"
+    attn_implementation: "sdpa"
+    joint_layer: -1
+    text_pooling: "last"
+    instruction: "Represent the user's input."
+    forward_chunk_size: 4
+    min_pixels: 200704
+    max_pixels: 200704
+
+model:
+  compositional:
+    modality_gate:
+      temperature: 8.0
+
+training:
+  validation_interval: 3
+  distributed:
+    strategy: "frozen_backbone_family_data_parallel"
+
+logging:
+  wandb_run_name: "qwen3_vl_embedding_mm_impscore"
+
+checkpoint:
+  dir: "checkpoints"
+
+evaluation:
+  output_dir: "results/qwen3_vl_embedding"
+  amp_dtype: "bfloat16"
